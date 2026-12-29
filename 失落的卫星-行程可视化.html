@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《失落的卫星》行程图 · 刘子超</title>
+<style>
+  :root{
+    --bg0:#080e1a; --bg1:#111c30; --panel:rgba(18,29,48,.82);
+    --line:rgba(148,178,214,.16); --txt:#e8eef7; --sub:#93a7c2; --dim:#637792;
+    --c0:#dbe4f0; --c1:#4ade80; --c2:#fbbf24; --c3:#f472b6; --c4:#ef4444; --c5:#38bdf8; --c6:#dbe4f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 700px at 62% 18%,#1a2b47 0%,var(--bg1) 45%,var(--bg0) 100%);
+    color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    min-height:100vh;line-height:1.6;padding:28px 32px 40px}
+  .wrap{max-width:1500px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;
+    padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .title h1{font-size:32px;font-weight:700;letter-spacing:2px;display:flex;align-items:center;gap:12px}
+  .title h1 .sat{font-size:22px;color:var(--c2)}
+  .title p{color:var(--sub);font-size:14px;margin-top:6px;letter-spacing:.5px}
+  .quote{color:var(--dim);font-size:13px;font-style:italic;border-left:2px solid var(--c2);padding-left:12px;max-width:340px}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .chip{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;
+    padding:5px 14px;font-size:12.5px;color:var(--sub)}
+  .chip b{color:var(--txt);font-weight:600}
+  .layout{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(320px,.88fr);gap:22px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    backdrop-filter:blur(8px)}
+  .card-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;
+    align-items:center;gap:10px}
+  .card-h h2{font-size:15px;font-weight:600;letter-spacing:1px}
+  .card-h span{font-size:12px;color:var(--dim)}
+  .mapbox{position:relative;background:radial-gradient(800px 500px at 48% 45%,#13223a 0%,#0b1526 100%)}
+  svg{display:block;width:100%;height:auto}
+  .filter{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}
+  .fbtn{cursor:pointer;font-size:12px;padding:5px 11px;border-radius:8px;border:1px solid var(--line);
+    background:transparent;color:var(--sub);transition:.2s}
+  .fbtn:hover{background:rgba(255,255,255,.07);color:var(--txt)}
+  .fbtn.on{color:#0b1220;font-weight:600;border-color:transparent}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;padding:8px 18px 14px;font-size:11.5px;color:var(--sub)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .itinerary{max-height:730px;overflow-y:auto}
+  .itinerary::-webkit-scrollbar{width:6px}
+  .itinerary::-webkit-scrollbar-thumb{background:rgba(148,178,214,.25);border-radius:3px}
+  .part{border-bottom:1px solid var(--line)}
+  .part-h{padding:11px 18px;display:flex;align-items:center;gap:10px;cursor:pointer;
+    background:rgba(255,255,255,.02)}
+  .part-h:hover{background:rgba(255,255,255,.05)}
+  .part-h .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
+  .part-h .pn{font-size:13.5px;font-weight:600}
+  .part-h .pc{font-size:11px;color:var(--dim);margin-left:auto}
+  .stops{padding:2px 0 10px}
+  .stop{display:flex;gap:10px;padding:7px 18px 7px 22px;cursor:pointer;transition:.15s;position:relative}
+  .stop:hover,.stop.active{background:rgba(255,255,255,.06)}
+  .stop .num{width:20px;height:20px;border-radius:50%;flex:none;font-size:10px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;color:#0b1220;margin-top:1px}
+  .stop .info{min-width:0}
+  .stop .nm{font-size:13px;font-weight:600}
+  .stop .ch{font-size:11.5px;color:var(--sub)}
+  .stop .nt{font-size:11px;color:var(--dim);margin-top:2px}
+  .unreached{opacity:.85}
+  .unreached .nm::after{content:"未入境";font-size:10px;color:var(--c4);border:1px solid var(--c4);
+    border-radius:4px;padding:0 5px;margin-left:7px;vertical-align:middle}
+  .timeline{margin-top:22px}
+  .tl{display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:18px 20px 20px;position:relative}
+  .tl::before{content:"";position:absolute;left:32px;right:32px;top:44px;height:1px;
+    background:linear-gradient(90deg,var(--c0),var(--c2),var(--c5))}
+  .tl-i{text-align:center;position:relative;padding-top:0}
+  .tl-i .yr{font-size:16px;font-weight:700;color:var(--c2);position:relative;z-index:1}
+  .tl-i .yr::before{content:"";display:block;width:9px;height:9px;border-radius:50%;background:var(--c2);
+    margin:0 auto 8px;box-shadow:0 0 0 4px #111c30}
+  .tl-i .tx{font-size:11.5px;color:var(--sub);margin-top:4px;padding:0 6px}
+  .foot{margin-top:20px;font-size:11.5px;color:var(--dim);line-height:1.8;border-top:1px solid var(--line);padding-top:14px}
+  .foot b{color:var(--sub)}
+  .tt{position:absolute;pointer-events:none;background:rgba(9,16,29,.96);border:1px solid rgba(148,178,214,.35);
+    border-radius:10px;padding:10px 13px;font-size:12px;max-width:240px;opacity:0;transition:opacity .15s;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:10}
+  .tt .t-nm{font-size:14px;font-weight:700;margin-bottom:3px}
+  .tt .t-ch{font-size:11px;margin-bottom:5px}
+  .tt .t-nt{color:var(--sub);font-size:11.5px;line-height:1.55}
+  .tt .t-yr{color:var(--dim);font-size:10.5px;margin-top:6px}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}.itinerary{max-height:none}.tl{grid-template-columns:repeat(3,1fr);row-gap:18px}.tl::before{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1><span class="sat">✦</span>《失落的卫星》行程图</h1>
+      <p>刘子超 · 深入中亚大陆的旅程 &nbsp;|&nbsp; 2010–2019 · 九年六次 · 中亚五国</p>
+    </div>
+    <div class="quote">「朝着太阳落下的方向，在雕像倒下的地方，寻找中亚的失落之心。」</div>
+  </header>
+
+  <div class="meta">
+    <div class="chip"><b>5 国</b> 吉尔吉斯 · 塔吉克 · 乌兹别克 · 土库曼 · 哈萨克</div>
+    <div class="chip"><b>24 站</b> 依书中篇章顺序</div>
+    <div class="chip"><b>1 处未抵达</b> 土库曼斯坦始终被拒签</div>
+    <div class="chip"><b>数据</b> 公开目录 / 作者访谈 / 书评</div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="card-h"><h2>中亚行程星图</h2><span>悬停节点看故事 · 点击下方章节可定位</span></div>
+      <div class="filter" id="filter"></div>
+      <div class="mapbox" id="mapbox">
+        <svg id="map" viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="tt" id="tt"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>篇章与行程</h2><span>按书中目录顺序</span></div>
+      <div class="itinerary" id="itinerary"></div>
+    </div>
+  </div>
+
+  <div class="card timeline">
+    <div class="card-h"><h2>九年 · 出行时间线</h2><span>据作者在澎湃新闻访谈自述</span></div>
+    <div class="tl">
+      <div class="tl-i"><div class="yr">2010</div><div class="tx">记者身份到霍尔果斯，眺望天山，埋下种子</div></div>
+      <div class="tl-i"><div class="yr">2011</div><div class="tx">首赴乌兹别克斯坦，停留半月，无计划</div></div>
+      <div class="tl-i"><div class="yr">2017</div><div class="tx">阿拉木图免签 3 日；10 月再赴乌兹别克</div></div>
+      <div class="tl-i"><div class="yr">2018</div><div class="tx">吉、塔、乌、哈四国密集穿行，本书主体</div></div>
+      <div class="tl-i"><div class="yr">2019</div><div class="tx">获单向街「水手计划」资助，再赴哈萨克</div></div>
+      <div class="tl-i"><div class="yr">未竟</div><div class="tx">土库曼斯坦多次申请被拒，边境亦未放行</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>说明：</b>《失落的卫星》按国家分五部编排，是作者九年多次旅行的汇集，各色连线表示「书中篇章的推进顺序」，并非单一次连续行程。地名与章节对应关系整理自出版社目录、作者公开访谈及书评等公开事实资料，不含书籍正文内容；其中「土库曼的礼物」一章作者实际未能入境，故以虚线标示。<br>
+    <b>地理：</b>节点按真实经纬度投影，国界为示意轮廓，仅供行程参照。
+  </div>
+</div>
+
+<script>
+const COLORS=['#dbe4f0','#4ade80','#fbbf24','#f472b6','#ef4444','#38bdf8','#dbe4f0'];
+const PARTS=[
+  {id:0,name:'序幕',sub:'缘起',c:COLORS[0]},
+  {id:1,name:'第一部 · 吉尔吉斯斯坦',sub:'5 章',c:COLORS[1]},
+  {id:2,name:'第二部 · 塔吉克斯坦',sub:'4 章',c:COLORS[2]},
+  {id:3,name:'第三部 · 乌兹别克斯坦',sub:'5 章',c:COLORS[3]},
+  {id:4,name:'第四部 · 土库曼斯坦',sub:'1 章 · 未入境',c:COLORS[4]},
+  {id:5,name:'第五部 · 哈萨克斯坦',sub:'4 章',c:COLORS[5]},
+  {id:6,name:'尾声',sub:'进步前哨站',c:COLORS[6]}
+];
+// lon, lat 真实经纬度；dx/dy 标签偏移；part 部；ch 章节；nt 说明
+const STOPS=[
+  {n:1,name:'霍尔果斯',en:'Khorgos',lon:80.42,lat:44.21,part:0,ch:'缘起 · 眺望天山',nt:'2010 年夏以记者身份到访，远处横亘的天山催生了整趟中亚之旅。',yr:'2010',dx:-6,dy:-15,an:'end'},
+  {n:2,name:'阿拉木图',en:'Almaty',lon:76.89,lat:43.24,part:0,ch:'序幕 · 大巴扎、流放者和塔季扬娜',nt:'绿色大巴扎、被流放的托洛茨基、苏联往事，为全书定下「时代琥珀」的基调。',yr:'2010 / 2017',dx:-10,dy:20,an:'end'},
+
+  {n:3,name:'比什凯克',en:'Bishkek',lon:74.57,lat:42.87,part:1,ch:'边城浮世绘',nt:'首都。遇见青年作家、餐厅老板与信奉印度教的女孩，透过普通人打开中亚。',yr:'2018',dx:-10,dy:-12,an:'end'},
+  {n:4,name:'托克马克',en:'Tokmok',lon:75.28,lat:42.85,part:1,ch:'滞留者',nt:'古称「碎叶城」，相传李白诞生于此；滞留的俄罗斯人构成苏联解体后的疏离群像。',yr:'2018',dx:2,dy:24,an:'middle'},
+  {n:5,name:'乔尔蓬阿塔',en:'Cholpon-Ata',lon:77.08,lat:42.72,part:1,ch:'滞留者 / 天山游记',nt:'伊塞克湖北岸的旅游小镇，随后深入天山徒步数日。',yr:'2018',dx:6,dy:-14,an:'start'},
+  {n:6,name:'塔姆加',en:'Tamga',lon:77.78,lat:42.27,part:1,ch:'加加林疗养院',nt:'伊塞克湖南岸，加加林从太空归来后休养的苏联军事疗养院，如「星期二午后的小镇」。',yr:'2018',dx:12,dy:10,an:'start'},
+  {n:7,name:'奥什',en:'Osh',lon:72.80,lat:40.53,part:1,ch:'邓小平大道与苏莱曼圣山',nt:'从比什凯克邓小平大道拼黑车南下，抵达南部乌兹别克人聚居的奥什与圣地苏莱曼山。',yr:'2018',dx:-12,dy:16,an:'end'},
+
+  {n:8,name:'苦盏',en:'Khujand',lon:68.79,lat:40.29,part:2,ch:'西进亚历山大城',nt:'锡尔河畔，古亚历山大「最远之城」，由此进入塔吉克斯坦。',yr:'2018',dx:-12,dy:15,an:'end'},
+  {n:9,name:'杜尚别',en:'Dushanbe',lon:68.79,lat:38.56,part:2,ch:'杜尚别复调',nt:'首都。结识在孔子学院学中文、自称「被困在这里」的青年「幸运」。',yr:'2018',dx:-12,dy:6,an:'end'},
+  {n:10,name:'霍罗格',en:'Khorog',lon:71.56,lat:37.49,part:2,ch:'从帕米尔公路到瓦罕山谷',nt:'帕米尔公路上的重镇，沿 Afghanistan 边境驶向高原无人区。',yr:'2018',dx:-10,dy:-12,an:'end'},
+  {n:11,name:'瓦罕山谷',en:'Wakhan Valley',lon:72.85,lat:37.02,part:2,ch:'世界尽头',nt:'望见玄奘取经途中记下的佛塔遗址，对面兴都库什雪山仍与 1300 年前一样。',yr:'2018',dx:10,dy:14,an:'start'},
+
+  {n:12,name:'塔什干',en:'Tashkent',lon:69.24,lat:41.30,part:3,ch:'寻找乌兹别克的失落之心',nt:'首都。纳沃伊芭蕾歌剧院由日本战俘修建，2011 年初访中亚即从此开始。',yr:'2011 / 2017 / 2018',dx:-12,dy:-13,an:'end'},
+  {n:13,name:'浩罕',en:'Kokand',lon:70.94,lat:40.53,part:3,ch:'不安的山谷',nt:'费尔干纳盆地的汗国故都，山谷因民族与边界而显得微妙不安。',yr:'2018',dx:14,dy:-8,an:'start'},
+  {n:14,name:'撒马尔罕',en:'Samarkand',lon:66.96,lat:39.65,part:3,ch:'通向撒马尔罕的金色之路',nt:'踏上金色之路，徜徉帝国宫殿与血腥战场，凝视沾血的圣书。',yr:'2018',dx:10,dy:-12,an:'start'},
+  {n:15,name:'布哈拉',en:'Bukhara',lon:64.42,lat:39.77,part:3,ch:'布哈拉的博弈与离散',nt:'古城里的博弈与离散，中亚的权力与信仰在此层层叠加。',yr:'2017 / 2018',dx:10,dy:-12,an:'start'},
+  {n:16,name:'希瓦',en:'Khiva',lon:60.36,lat:41.38,part:3,ch:'花拉子模 · 北上咸海',nt:'穿越花拉子模绿洲，由此折向西北，进入地图上的大片空白。',yr:'2018',dx:-10,dy:-12,an:'end'},
+  {n:17,name:'努库斯',en:'Nukus',lon:59.02,lat:42.46,part:3,ch:'困守咸海的人',nt:'卡拉卡尔帕克斯坦首府，租下三菱四驱车，驶向干涸的旧湖床。',yr:'2018',dx:-10,dy:16,an:'end'},
+  {n:18,name:'穆伊纳克 · 咸海',en:'Muynak / Aral Sea',lon:59.13,lat:43.76,part:3,ch:'困守咸海的人',nt:'昔日咸海最大港口如今离海 160 余公里；遇见独守咸海七年的中国「咸海王」。',yr:'2018',dx:-10,dy:-12,an:'end'},
+
+  {n:19,name:'阿什哈巴德',en:'Ashgabat',lon:58.38,lat:37.96,part:4,ch:'土库曼的礼物',nt:'作者始终未能入境土库曼斯坦：到边境被拦回，国内两次申请亦被拒，成为书中最特别的一章。',yr:'未抵达',dx:10,dy:16,an:'start',unreached:true},
+
+  {n:20,name:'突厥斯坦',en:'Turkestan',lon:68.24,lat:43.26,part:5,ch:'突厥斯坦的小人物',nt:'哈萨克斯坦南部古城，书写帝国遗产下普通人的命运。',yr:'2018',dx:-10,dy:-12,an:'end'},
+  {n:21,name:'塞米巴拉金斯克',en:'Semey',lon:80.24,lat:50.41,part:5,ch:'草原核爆',nt:'苏联核试验场所在地，在近乎麻木的讲解中直面草原上的核爆遗迹。',yr:'2019',dx:10,dy:-10,an:'start'},
+  {n:22,name:'七河之地',en:'Zhetysu',lon:78.27,lat:45.02,part:5,ch:'七河之地',nt:'阿拉木图以东的七河地区，天山北麓与草原交汇的故土。',yr:'2019',dx:10,dy:16,an:'start'},
+  {n:23,name:'哈萨克草原',en:'The Steppe',lon:75.80,lat:47.60,part:5,ch:'最后的游牧',nt:'在广袤草原上追访最后的游牧生活，为五国之旅收束。',yr:'2019',dx:-10,dy:-12,an:'end'},
+
+  {n:24,name:'扎尔肯特',en:'Zharkent',lon:80.00,lat:44.15,part:6,ch:'尾声 · 进步前哨站',nt:'与霍尔果斯仅一境之隔的小镇，全书在「进步前哨站」落幕，回到出发时的国境线。',yr:'2019',dx:16,dy:26,an:'start'}
+];
+
+// 等距圆柱投影（按 cos45° 修正经度比例）
+function proj(lon,lat){
+  const x=60+(lon-50)*(780/40);
+  const y=58+(56-lat)*(505/22);
+  return [x,y];
+}
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+const svg=document.getElementById('map');
+
+// 背景星点
+const stars=el('g',{opacity:'.55'},svg);
+let seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+for(let i=0;i<90;i++){el('circle',{cx:rnd()*900,cy:rnd()*620,r:(rnd()*1.2+.3).toFixed(2),fill:'#cfe0f5',opacity:(rnd()*.5+.1).toFixed(2)},stars);}
+
+// 经纬网
+const grid=el('g',{},svg);
+for(let lon=50;lon<=90;lon+=10){const [x]=proj(lon,56);el('line',{x1:x,y1:58,x2:x,y2:563,stroke:'rgba(148,178,214,.09)', 'stroke-width':1},grid);
+  const t=el('text',{x:x+3,y:576,fill:'#5d728f','font-size':10},grid);t.textContent=lon+'°E';}
+for(let lat=36;lat<=56;lat+=4){const [,y]=proj(50,lat);el('line',{x1:60,y1:y,x2:840,y2:y,stroke:'rgba(148,178,214,.09)','stroke-width':1},grid);
+  const t=el('text',{x:20,y:y+3,fill:'#5d728f','font-size':10},grid);t.textContent=lat+'°N';}
+
+// 示意国界轮廓（lon,lat 顶点）
+const GEO={
+  '哈萨克斯坦':[[47,51.5],[48.5,50],[51,51],[52.5,51.5],[55,51],[58,51.2],[61,52.5],[63,54],[66,55],[69,55.5],[73,55],[76,54.5],[79,54],[82,53.5],[85,52.5],[87,50.5],[86,48.5],[83,47],[80,45],[79.5,43],[77,42.2],[74,41.5],[71,41],[68,41.3],[66,41],[63,41.5],[60,42.5],[57,43.5],[55,44.5],[52,45.5],[51,46.5],[49,47],[47.5,47],[47,48.5],[48,50]],
+  '乌兹别克斯坦':[[56,45.5],[59,45],[61,45.5],[64,45],[67,44.5],[68.5,44],[70,43.5],[71.5,42.5],[73,41],[71.5,40.5],[70.5,39.5],[69,38.5],[67.5,38],[65.5,37.8],[64,37.3],[62.5,37.5],[61.5,38.5],[60,39.5],[58.5,40.5],[57,41.5],[56,42],[55.5,43],[56,44]],
+  '吉尔吉斯斯坦':[[69.5,42.5],[71.5,42.8],[73,43],[74.5,42.8],[75.5,43],[76.5,43.2],[78,43],[79.5,42.5],[80.3,42.2],[79.5,41.2],[78,40.5],[76,40],[74,39.5],[72.5,39.2],[71,39.5],[70,40.5],[69.5,41.5]],
+  '塔吉克斯坦':[[67.5,40],[68.5,40.5],[70,41],[71.5,40.5],[72.5,40],[73.5,39.5],[74.5,39],[75.5,38],[74.5,37],[73,37.2],[71.5,37.5],[70,37.5],[68.5,37],[67.5,38]],
+  '土库曼斯坦':[[52.5,41.5],[53.5,42.5],[55,42.5],[57,41.5],[59,40.5],[61,40],[63,39.5],[65,38.5],[66.5,37.5],[65,36.5],[63,36],[61,35.8],[59,36.5],[57,37.5],[54.5,38],[53,39],[52.5,40.5]],
+  '中国（新疆）':[[73.5,39.5],[75,40.5],[76.5,41],[78,42.5],[80,44.5],[82,45.5],[85,47],[87.5,49],[90,48],[93,45],[96,42.5],[94,40],[90,38],[86,36.5],[82,35.5],[78,35],[75,36.5],[74,38]],
+  '阿富汗':[[60.5,36],[63,35.8],[65,36.5],[66.5,37.5],[68,37],[71,37.2],[73,37.2],[74.5,37],[75,35],[72,34],[68,33],[64,33.5],[61,34.5]],
+  '伊朗':[[44,39],[47,39.5],[50,38],[52.5,38],[54.5,38],[57,37.5],[59,36.5],[61,35.8],[60.5,33],[57,30],[52,29],[48,30],[45,34]],
+  '俄罗斯':[[47,51.5],[50,56],[60,56],[62,55],[66,55],[69,55.5],[73,55],[79,54],[87,50.5],[90,54],[90,56]],
+  '蒙古':[[87.5,49],[90,48],[93,45],[96,42.5],[100,44],[100,50],[92,52],[87,50.5]]
+};
+const CENTER={'哈萨克斯坦':[68,48],'乌兹别克斯坦':[64,40.8],'吉尔吉斯斯坦':[75,41.3],
+  '塔吉克斯坦':[71,38.6],'土库曼斯坦':[59.5,39.5],'中国（新疆）':[86,41.5],'阿富汗':[67,35.5],
+  '伊朗':[52,35],'俄罗斯':[66,55.5],'蒙古':[93,47]};
+const FIVE=new Set(['哈萨克斯坦','乌兹别克斯坦','吉尔吉斯斯坦','塔吉克斯坦','土库曼斯坦']);
+const gGeo=el('g',{},svg);
+for(const name in GEO){
+  const pts=GEO[name].map(p=>proj(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const five=FIVE.has(name);
+  el('polygon',{points:pts,fill:five?'rgba(96,150,205,.10)':'rgba(120,140,170,.035)',
+    stroke:five?'rgba(150,195,240,.34)':'rgba(148,178,214,.14)','stroke-width':five?1.2:.8,
+    'stroke-dasharray':five?'':'4 4'},gGeo);
+  const c=proj(CENTER[name][0],CENTER[name][1]);
+  const t=el('text',{x:c[0],y:c[1],fill:five?'rgba(196,222,250,.55)':'rgba(148,178,214,.32)',
+    'font-size':five?13:11,'letter-spacing':2,'text-anchor':'middle','pointer-events':'none'},gGeo);
+  t.textContent=name.replace('（新疆）','');
+}
+
+// 路线（按篇章分组，同部相邻节点连线）
+const gRoutes=el('g',{},svg);
+const routeEls=[];
+for(const part of PARTS){
+  const ps=STOPS.filter(s=>s.part===part.id);
+  for(let i=0;i<ps.length-1;i++){
+    const a=proj(ps[i].lon,ps[i].lat),b=proj(ps[i+1].lon,ps[i+1].lat);
+    const curving = part.id!==4;
+    const d = curving
+      ? `M ${a[0].toFixed(1)} ${a[1].toFixed(1)} Q ${((a[0]+b[0])/2+ (part.id===3?-14:8)).toFixed(1)} ${((a[1]+b[1])/2-10).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`
+      : `M ${a[0].toFixed(1)} ${a[1].toFixed(1)} L ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+    const path=el('path',{d,fill:'none',stroke:part.c,'stroke-width':part.id===4?1.8:2.2,
+      'stroke-linecap':'round','stroke-dasharray':part.id===4?'5 6':'',
+      opacity:part.id===4?'.75':'.82','data-part':part.id},gRoutes);
+    routeEls.push(path);
+  }
+}
+// 土库曼未入境：从咸海方向画一条虚线指向阿什哈巴德（示意「试图前往却未成行」）
+const [xa,ya]=proj(59.13,43.76),[xb,yb]=proj(58.38,37.96);
+const ghost=el('path',{d:`M ${xa} ${ya} L ${xb} ${yb}`,fill:'none',stroke:COLORS[4],
+  'stroke-width':1.5,'stroke-dasharray':'3 7',opacity:'.45','data-part':4},gRoutes);
+routeEls.push(ghost);
+
+// 节点
+const gNodes=el('g',{},svg);
+const nodeMap={};
+STOPS.forEach(s=>{
+  const [x,y]=proj(s.lon,s.lat);
+  const c=COLORS[s.part];
+  const g=el('g',{'data-part':s.part,class:'node'},gNodes);
+  if(s.unreached){
+    el('circle',{cx:x,cy:y,r:11,fill:'none',stroke:c,'stroke-width':1.4,'stroke-dasharray':'2 3',opacity:'.8'},g);
+    el('line',{x1:x-4,y1:y-4,x2:x+4,y2:y+4,stroke:c,'stroke-width':1.6},g);
+    el('line',{x1:x+4,y1:y-4,x2:x-4,y2:y+4,stroke:c,'stroke-width':1.6},g);
+  }else{
+    el('circle',{cx:x,cy:y,r:9,fill:c,opacity:'.16'},g);
+    el('circle',{cx:x,cy:y,r:5.2,fill:c,stroke:'#0b1526','stroke-width':1.6},g);
+  }
+  const t=el('text',{x:x+s.dx,y:y+s.dy,fill:s.unreached?c:'#e8eef7','font-size':s.n===18||s.n===21?11:11.5,
+    'font-weight':600,'text-anchor':s.an,'pointer-events':'none'},g);
+  t.textContent=s.name;
+  const hit=el('circle',{cx:x,cy:y,r:13,fill:'transparent',style:'cursor:pointer'},g);
+  hit.addEventListener('mouseenter',e=>showTT(e,s));
+  hit.addEventListener('mousemove',e=>moveTT(e));
+  hit.addEventListener('mouseleave',hideTT);
+  hit.addEventListener('click',()=>selectStop(s));
+  nodeMap[s.n]=g;
+});
+
+// Tooltip
+const tt=document.getElementById('tt'),box=document.getElementById('mapbox');
+function showTT(e,s){
+  tt.innerHTML=`<div class="t-nm" style="color:${COLORS[s.part]}">${s.n}. ${s.name} <span style="font-size:10px;opacity:.6;font-weight:400">${s.en}</span></div>
+    <div class="t-ch" style="color:${COLORS[s.part]}">${s.ch}</div>
+    <div class="t-nt">${s.nt}</div>
+    <div class="t-yr">${s.yr}${s.unreached?' · 未入境':''}</div>`;
+  tt.style.opacity=1; moveTT(e);
+}
+function moveTT(e){
+  const r=box.getBoundingClientRect();
+  let x=e.clientX-r.left+14,y=e.clientY-r.top+14;
+  if(x+250>r.width) x=e.clientX-r.left-250;
+  if(y+120>r.height) y=e.clientY-r.top-120;
+  tt.style.left=x+'px';tt.style.top=y+'px';
+}
+function hideTT(){tt.style.opacity=0;}
+
+// 筛选 & 侧栏
+let activePart='all';
+const filter=document.getElementById('filter'),legend=document.getElementById('legend'),itin=document.getElementById('itinerary');
+const allBtn=document.createElement('button');allBtn.className='fbtn on';allBtn.textContent='全部行程';
+allBtn.style.background='#dbe4f0';allBtn.onclick=()=>setFilter('all');filter.appendChild(allBtn);
+PARTS.forEach(p=>{
+  const b=document.createElement('button');b.className='fbtn';b.textContent=p.name.replace('第一部 · ','').replace('第二部 · ','').replace('第三部 · ','').replace('第四部 · ','').replace('第五部 · ','');
+  b.dataset.part=p.id;b.onclick=()=>setFilter(p.id);filter.appendChild(b);
+  const l=document.createElement('span');l.innerHTML=`<i style="background:${p.c}"></i>${p.name.replace(' · ',' ')}`;legend.appendChild(l);
+});
+function setFilter(id){
+  activePart=id;
+  [...filter.children].forEach(b=>{
+    const on=(id==='all'&&b===allBtn)||(b.dataset.part!=null&&+b.dataset.part===id);
+    b.classList.toggle('on',on);
+    b.style.background=on?COLORS[id==='all'?0:id]:'transparent';
+    b.style.color=on?'#0b1220':'';b.style.borderColor=on?'transparent':'';
+  });
+  document.querySelectorAll('.node,.route,.node path').forEach(el=>{});
+  routeEls.forEach(p=>{p.style.opacity=(id==='all'||+p.dataset.part===id)?(p.dataset.part==='4'?.75:.85):.06;});
+  gNodes.querySelectorAll('g.node').forEach(g=>{g.style.opacity=(id==='all'||+g.dataset.part===id)?1:.12;});
+}
+
+PARTS.forEach(p=>{
+  const ps=STOPS.filter(s=>s.part===p.id);
+  const block=document.createElement('div');block.className='part';
+  const h=document.createElement('div');h.className='part-h';
+  h.innerHTML=`<span class="dot" style="background:${p.c};color:${p.c}"></span><span class="pn" style="color:${p.c}">${p.name}</span><span class="pc">${p.sub}</span>`;
+  h.onclick=()=>setFilter(p.id);
+  block.appendChild(h);
+  const list=document.createElement('div');list.className='stops';
+  ps.forEach(s=>{
+    const d=document.createElement('div');d.className='stop'+(s.unreached?' unreached':'');d.dataset.n=s.n;
+    d.innerHTML=`<div class="num" style="background:${p.c}">${s.n}</div>
+      <div class="info"><div class="nm">${s.name}</div><div class="ch">${s.ch}</div><div class="nt">${s.nt}</div></div>`;
+    d.onmouseenter=()=>{gNodes.querySelectorAll('g.node').forEach(g=>g.style.opacity=(activePart==='all'||+g.dataset.part===activePart)?1:.12);nodeMap[s.n].style.opacity=1;};
+    d.onclick=()=>selectStop(s);
+    list.appendChild(d);
+  });
+  block.appendChild(list);itin.appendChild(block);
+});
+function selectStop(s){
+  setFilter(s.part);
+  document.querySelectorAll('.stop').forEach(d=>d.classList.toggle('active',+d.dataset.n===s.n));
+  const active=document.querySelector('.stop.active');if(active)active.scrollIntoView({block:'nearest',behavior:'smooth'});
+  const [x,y]=proj(s.lon,s.lat);
+  const pulse=el('circle',{cx:x,cy:y,r:8,fill:'none',stroke:COLORS[s.part],'stroke-width':2,opacity:.9},gNodes);
+  let r=8,op=.9;
+  const timer=setInterval(()=>{r+=2;op-=.05;pulse.setAttribute('r',r);pulse.setAttribute('opacity',Math.max(0,op));
+    if(op<=0){clearInterval(timer);pulse.remove();}},30);
+}
+</script>
+</body>
+</html>
